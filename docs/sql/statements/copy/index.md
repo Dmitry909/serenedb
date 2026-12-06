@@ -67,6 +67,8 @@ If a list of columns is specified, `COPY` will only copy the data in the specifi
 
 A statement that names the format, as `FORMAT csv` or `CSV`, reads the CSV dialect of PostgreSQL: a comma between values, double quotes, a doubled quote inside a quoted value, no header, and an unquoted empty value read as `NULL` while a quoted one (`""`) is an empty string. The dialect is not detected from the file unless `AUTO_DETECT true` asks for it; only the line ending is. Without a format, a CSV file's delimiter, quoting and header are detected. Without a format, a file whose extension names no format, such as `.tbl`, `.tsv` or `.dat`, or that has no extension, is read and written in the `text` format.
 
+For a signed URL, COPY infers the format and compression from the URL path. A URL ending in `/orders.parquet?sig=batch.csv` selects Parquet. The request to storage includes the full query string.
+
 Copy the contents of a comma-separated file `test.csv` without a header into the table `test`:
 
 <SqlLogicTest id="sql/statements/copy/index/example_013" />
