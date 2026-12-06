@@ -1,5 +1,7 @@
 import gzip
 import http.server
+import io
+import re
 import threading
 
 import pytest
@@ -19,11 +21,28 @@ def test_copy_signed_url(tmp_path, name, query, fmt):
         result = _run_shell(f"COPY (SELECT 42 AS id) TO '{target}' (FORMAT parquet);")
         assert result.returncode == 0, result.stderr
 
+    ranges = []
+
     class SignedFile(http.server.SimpleHTTPRequestHandler):
         def send_head(self):
             if self.path != f"/{name}?{query}":
                 self.send_error(403)
                 return None
+            byte_range = self.headers.get("Range")
+            if byte_range and self.command == "GET":
+                match = re.fullmatch(r"bytes=(\d+)-(\d*)", byte_range)
+                data = target.read_bytes()
+                if not match or int(match[1]) >= len(data):
+                    self.send_error(416)
+                    return None
+                first = int(match[1])
+                last = min(int(match[2]) if match[2] else len(data) - 1, len(data) - 1)
+                ranges.append((first, last))
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {first}-{last}/{len(data)}")
+                self.send_header("Content-Length", str(last - first + 1))
+                self.end_headers()
+                return io.BytesIO(data[first:last + 1])
             return super().send_head()
 
     def handler(*args):
@@ -49,3 +68,5 @@ def test_copy_signed_url(tmp_path, name, query, fmt):
             thread.join()
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip().splitlines()[-1] == "168"
+    if fmt == "parquet":
+        assert ranges
