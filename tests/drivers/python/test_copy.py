@@ -57,6 +57,7 @@ def _drop(conn: psycopg.Connection, table: str) -> None:
     ("FORMAT csv", gzip.compress(b'1,"one\ntwo"\n'), [(1, "one\ntwo")]),
     ("FORMAT csv, FILE_COMPRESSION gzip", gzip.compress(b"1,ok\n"), [(1, "ok")]),
     ("FORMAT csv, FILE_COMPRESSION none", b"2,raw\n", [(2, "raw")]),
+    ("FORMAT json", gzip.compress(b'{"x":3,"label":"fragmented"}\n'), [(3, "fragmented")]),
     ("FORMAT text", gzip.compress(b"1\tone\n\\.\n2\ttwo\n"), [(1, "one")]),
     ("FORMAT csv", b"", []),
 ])
@@ -142,7 +143,7 @@ def test_copy_stdin_decodes_one_layer(conn, table_name):
         _drop(conn, table_name)
 
 
-def test_copy_stdin_psql_compressed_file(conn, tmp_path):
+def test_psql_copy_from_gzip_program(conn, tmp_path):
     path = tmp_path / "rows.csv.gz"
     path.write_bytes(gzip.compress(b"1,alpha\n2,beta\n"))
     result = subprocess.run(

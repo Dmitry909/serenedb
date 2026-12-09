@@ -91,4 +91,14 @@ t.statement(f"PREPARE reread AS SELECT sum(id) AS total FROM read_csv('{root}.cs
 for _ in range(2):
     t.expect("EXECUTE reread", ["total"], [[42]])
 
+feature = '{"type":"Feature","properties":{"label":"hello"},"geometry":null}'
+collection = '{"type":"FeatureCollection","features":[' + feature + ']}'
+for ext, payload in (("geojson", collection), ("geojsonl", feature)):
+    for suffix, codec in (("", "none"), (".gz", "gzip"), (".zst", "zstd")):
+        path = f"{root}.{ext}{suffix}"
+        t.statement(f"COPY (SELECT '{payload}'::BLOB) TO '{path}' (FORMAT blob, COMPRESSION {codec})")
+        t.expect(f"SELECT label FROM read_json('{path}')", ["label"], [["hello"]])
+        t.expect(f"SELECT type FROM read_json('{path}', geojson=false)", ["type"],
+                 [["FeatureCollection" if ext == "geojson" else "Feature"]])
+
 t.write()
