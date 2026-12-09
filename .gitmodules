@@ -85,11 +85,11 @@
 	shallow = true
 [submodule "third_party/duckdb"]
 	path = third_party/duckdb
-	url = https://github.com/serenedb/duckdb.git
+	url = https://github.com/Dmitry909/serenedb-duckdb.git
 	shallow = true
 [submodule "third_party/duckdb_httpfs"]
 	path = third_party/duckdb_httpfs
-	url = https://github.com/serenedb/duckdb-httpfs.git
+	url = https://github.com/Dmitry909/duckdb-httpfs.git
 	shallow = true
 [submodule "third_party/duckdb_iceberg"]
 	path = third_party/duckdb_iceberg
@@ -141,7 +141,7 @@
 	shallow = true
 [submodule "third_party/duckdb_azure"]
 	path = third_party/duckdb_azure
-	url = https://github.com/serenedb/duckdb-azure.git
+	url = https://github.com/Dmitry909/duckdb-azure.git
 	shallow = true
 [submodule "third_party/azure-sdk-for-cpp"]
 	path = third_party/azure-sdk-for-cpp
